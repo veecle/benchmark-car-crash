@@ -1,0 +1,16 @@
+model,effort
+gpt-6.2-astra,low
+gpt-6.2-astra,medium
+gpt-6.2-astra,high
+gpt-6.2-sol,low
+gpt-6.2-sol,medium
+gpt-6.2-sol,high
+gpt-6-luna,low
+gpt-6-luna,medium
+gpt-6-luna,high
+gpt-6.1-terra,low
+gpt-6.1-terra,medium
+gpt-6.1-terra,high
+gpt-5.5-2026-04-23,low
+gpt-5.5-2026-04-23,medium
+gpt-5.5-2026-04-23,high

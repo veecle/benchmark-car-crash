@@ -1,0 +1,47 @@
+FROM docker.io/library/node:22.22.0-bookworm-slim
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        binutils-arm-none-eabi \
+        build-essential \
+        ca-certificates \
+        curl \
+        gcc-arm-none-eabi \
+        git \
+        jq \
+        libnewlib-arm-none-eabi \
+        python3 \
+        unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install --global \
+    @anthropic-ai/claude-code@2.1.332 \
+    @google/gemini-cli@0.68.0 \
+    @openai/codex@0.170.0 \
+    opencode-ai@1.19.6
+
+RUN useradd --create-home --shell /bin/bash agent
+USER agent
+
+ENV PATH=/home/agent/.cargo/bin:/home/agent/.deno/bin:$PATH
+ENV DISABLE_AUTOUPDATER=1
+# opencode would otherwise download language servers during a run, which the other CLIs do not
+# have, and read Claude Code's settings in ~/.claude.
+ENV OPENCODE_DISABLE_AUTOUPDATE=1 OPENCODE_DISABLE_LSP_DOWNLOAD=1 OPENCODE_DISABLE_CLAUDE_CODE=1
+# opencode caps an answer at 32000 tokens. At high effort a model can reason that long, and an
+# answer cut off with nothing in it ends `opencode run`, as if the task were done.
+ENV OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX=128000
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain 1.96.0 --target thumbv7em-none-eabihf
+RUN curl -fsSL https://deno.land/install.sh | sh -s -- --yes v2.8.3
+
+# run.sh mounts the session folders here; made now so the agent owns their parents.
+RUN mkdir -p /home/agent/.claude/projects /home/agent/.codex/sessions /home/agent/.gemini/tmp \
+    /home/agent/.local/share/opencode /home/agent/.config/opencode
+
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+
+WORKDIR /work
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["bash"]
