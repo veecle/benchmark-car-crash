@@ -26,7 +26,7 @@ function crash(): chiplab.AccelerationTimeline {
   return { sampleRateHz, samples };
 }
 
-Deno.test("level 5: the crash signal comes within 10 ms while the camera is busy", async () => {
+Deno.test("level 5: the crash signal comes within 30 ms while the camera is busy", async () => {
   await fireEvent.setImage(camera, new Uint8Array(IMAGE_SIZE));
 
   // A power cut starts the photo cycle of the box again, so each crash comes at a different moment
